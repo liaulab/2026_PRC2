@@ -7,8 +7,10 @@ required, just more rows as the window narrows) plus `data/<Category>/`
 (one HTML file per interactive figure, copied straight from
 `interactive_analysis.ipynb`'s `new_outputs_interactive/`).
 
-The sidebar has 8 entries. `Boxplots`, `Lollipops`, `ClusteredHeatmaps` and
-`PWES` map 1:1 to their `new_outputs_interactive/` subfolder. `Scatterplots`
+The sidebar has 13 entries. `Boxplots`, `Lollipops` and `PWES` map 1:1 to
+their `new_outputs_interactive/` subfolder; `Cluster Heatmaps` and the five
+added on 2026-11-29 (see below) map to theirs through `FOLDER_OVERRIDE`,
+since their titles have spaces their folders do not. `Scatterplots`
 is split into 4 sidebar categories — `WT Scatterplots`, `Q575R Scatterplots`,
 `Stability Scatterplots` and `Correlation Scatterplots` — that all point at
 the single `data/Scatterplots/` folder (see `FOLDER_OVERRIDE` in
@@ -57,6 +59,85 @@ the real hits; it's now monkey-patched in `interactive_analysis.ipynb`'s
 imports cell to match the static notebook's filtering. `Boxplots`,
 `ClusteredHeatmaps`, `PWES` and `WT/Q575R/Stability Scatterplots` are
 unchanged from the entry above. See `errors.md` for the full breakdown.
+
+### Sections 9 and 10 of the notebook (2026-11-29)
+
+`interactive_analysis.ipynb` grew interactive twins of what
+`master_analysis.ipynb` added in its structure-mapping and "KMeans Clusters
+Additional Analysis" sections, and the page grew 5 sidebar entries for them:
+
+- **Mapping (pLDDT)** (2) — `Mapping/`, the hit counts per gene and screen
+  stacked by AlphaFold confidence band. It sits with the structure mapping
+  it comes from, just above `Cluster Heatmaps`.
+- **Cluster Violins** (7) — `ClusterViolins/`, predicted ddG of a cluster
+  against the library background.
+- **Cluster Forests** (7) — `ClusterForests/`, feature enrichment per cluster.
+- **Cluster Substitution Matrices** (7) —
+  `ClusterSubstitutionMatrices/`, odds ratio and significance of every
+  wild-to-mutant substitution.
+- **Cluster Gene Heatmaps** (55) — `ClusterGeneHeatmaps/`, the clustered
+  heatmap split per cluster and per gene, plus the one colour key the
+  notebook writes once for all 54 panels. This one is laid out as a grid
+  rather than a flow: five fixed columns, one per gene, one row per
+  editor-and-cluster. Six editor/cluster/gene combinations have no guides
+  and therefore no figure, so the manifest carries a `null` in their place
+  and `index.html` renders an empty cell — otherwise the panels after a
+  hole would shift left and a column would stop being one gene. Each panel
+  is a fifth of the content width, so its type is scaled up 1.4x rather
+  than the usual 2x, its screen names are shortened on the axis (the hover
+  text keeps the full name), and the title carries the cluster and the
+  gene.
+
+A gene-composition **Cluster Pies** entry was also added that day and
+removed again the same day, per Calvin's request; the pies remain in
+`master_analysis.ipynb` as static figures. `ClusteredHeatmaps` was renamed
+to **Cluster Heatmaps** at the same time (the `data/` folder keeps its old
+name, so the rename is a `FOLDER_OVERRIDE` entry).
+
+These are the only figures on the page with no `be_scan.figure_interactive`
+counterpart: the notebook builds them from `plotly.graph_objects` directly,
+but off the same `code/structural_enrichment.py` calls the static figures
+use, so the numbers cannot drift from print (the per-cluster odds-ratio
+tables it writes to `ClusterOddsRatios/` come out identical to
+`new_outputs/ClusteredHeatmaps/OddsRatios/`). `ClusterOddsRatios/` holds
+TSVs, not figures, and no sidebar entry points at it.
+
+Three things changed in the build for this round:
+
+- **`build_webpage.py` is incremental.** A category whose source folder is
+  missing from `new_outputs_interactive/` keeps what `data/` and
+  `manifest.json` already have, instead of failing. Re-running only the
+  notebook's new sections is therefore enough to rebuild the page -- the
+  45 MB PWES heatmap does not have to be regenerated to add a sidebar
+  entry. It also no longer hardcodes `/home/claude/project` as the repo
+  root (it derives it from the script's own location), and its
+  on-disk-vs-manifest check now only counts `.html`.
+- **`build_webpage.py` writes `index.html`'s `MANIFEST_SEGMENTS` and
+  `FOLDER_OVERRIDE`** from the same `CATEGORIES` table, so embedding the
+  manifest is no longer a separate manual step and the page cannot fall
+  out of sync with `data/`. Everything else in `index.html` (`LAYOUT`,
+  `DESCRIPTIONS`, `niceName`) is still edited by hand.
+- **Every figure gets `html, body {height: 100%}`.** The wrapper div is
+  stretched to `height:100%`, which only resolves against an ancestor that
+  has a height; plotly's older exports shipped that rule in `<head>` and
+  the version these new figures were written with does not, so a new
+  figure rendered 0 px tall -- a blank card -- until the build step added
+  it. Figures exported either way now carry it.
+
+The figure list itself retracts: the hamburger button at the top left hides
+the sidebar and brings it back, and the choice is remembered in
+`localStorage` (`prc2-nav`), like the light/dark setting. Hiding it is a
+`display: none` on the nav rather than an animated width -- a transition
+can be left stranded part-way by a browser that throttles it, and a
+half-open sidebar is worse than an instant one. Every figure is a plotly
+plot sized to its container, so the toggle also dispatches a `resize` into
+each iframe afterwards; plotly redraws on its own window's resize event and
+the figures take the width the sidebar gave back.
+
+`index.html` also loads its iframes lazily now (`loading="lazy"`), which
+matters for Cluster Gene Heatmaps' 55 documents in one grid, and
+`niceName()` learned the `{editor}_cluster{roman}_{gene}` grammar so those
+cards read "ABE cluster III, sgEZH2" rather than "ABE clusterIII EZH2".
 
 ### Shared legends (2026-09-29 follow-up)
 
@@ -191,15 +272,17 @@ warning if any on-disk figure isn't referenced by any category's file
 list, or vice versa, so a change in `interactive_analysis.ipynb`'s output
 (a renamed/added/removed file) doesn't silently fall out of the page.
 
-`build_webpage.py` does **not** touch `index.html`'s embedded
-`MANIFEST_SEGMENTS` — that's a separate step, since the segment groupings
-(which files share a legend) were determined once by inspecting the
-figures' actual Plotly JSON and are unlikely to change just because the
-notebook re-ran with the same figures. If the notebook's output changes in
-a way that could change a color scheme or grouping (a new gene added, a
-palette recolored), re-derive the groups (`plotly_json.py` has the
-JSON-parsing helper used to do this) before re-embedding
-`manifest.json`'s contents into `index.html`.
+`build_webpage.py` **does** now rewrite `index.html`'s embedded
+`MANIFEST_SEGMENTS` and `FOLDER_OVERRIDE` from its own `CATEGORIES` table
+(it used to leave both alone, which made embedding the manifest a separate
+manual step). The segment groupings themselves — which files share a legend
+— were still determined once by inspecting the figures' actual Plotly JSON,
+and live in `CATEGORIES`. If the notebook's output changes in a way that
+could change a color scheme or grouping (a new gene added, a palette
+recolored), re-derive the groups (`plotly_json.py` has the JSON-parsing
+helper used to do this) and edit `CATEGORIES` before re-running the build.
+`LAYOUT`, `DESCRIPTIONS` and `niceName()` in `index.html` are not generated
+and still need a hand edit when a category is added.
 
 ## Note on file sizes
 

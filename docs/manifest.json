@@ -286,7 +286,29 @@
       ]
     }
   ],
-  "ClusteredHeatmaps": [
+  "Mapping (pLDDT)": [
+    {
+      "legend": [
+        {
+          "label": "High (>=70)",
+          "color": "#0053d6"
+        },
+        {
+          "label": "Medium (50-70)",
+          "color": "#ffdb13"
+        },
+        {
+          "label": "Low (<50)",
+          "color": "#ff7d45"
+        }
+      ],
+      "files": [
+        "pLDDT_ABE_AllScreens.html",
+        "pLDDT_CBE_AllScreens.html"
+      ]
+    }
+  ],
+  "Cluster Heatmaps": [
     {
       "legend": null,
       "files": [
@@ -306,6 +328,143 @@
         "PWES-6WKR-LOF_Stability-EZH2-cluster_scatterplots.html",
         "PWES-6WKR-LOF_Stability-EED-cluster_scatterplots.html",
         "PWES-6WKR-LOF_Stability-SUZ12-cluster_scatterplots.html"
+      ]
+    }
+  ],
+  "Cluster Violins": [
+    {
+      "legend": [
+        {
+          "label": "Cluster",
+          "color": "#dc3220"
+        },
+        {
+          "label": "Library background",
+          "color": "#005ab5"
+        }
+      ],
+      "files": [
+        "Violin_ABE_clusterI_vs_all_guides.html",
+        "Violin_ABE_clusterII_vs_all_guides.html",
+        "Violin_ABE_clusterIII_vs_all_guides.html",
+        "Violin_ABE_clusterIV_vs_all_guides.html",
+        "Violin_ABE_clusterV_vs_all_guides.html",
+        "Violin_ABE_clusterVI_vs_all_guides.html",
+        "Violin_CBE_clusterIII_vs_all_guides.html"
+      ]
+    }
+  ],
+  "Cluster Forests": [
+    {
+      "legend": [
+        {
+          "label": "Enriched (adj. p < 0.05)",
+          "color": "#dc3220"
+        },
+        {
+          "label": "Depleted (adj. p < 0.05)",
+          "color": "#005ab5"
+        },
+        {
+          "label": "Not significant",
+          "color": "#b5adad"
+        }
+      ],
+      "files": [
+        "Forest_ABE_clusterI_vs_all_guides_Features.html",
+        "Forest_ABE_clusterII_vs_all_guides_Features.html",
+        "Forest_ABE_clusterIII_vs_all_guides_Features.html",
+        "Forest_ABE_clusterIV_vs_all_guides_Features.html",
+        "Forest_ABE_clusterV_vs_all_guides_Features.html",
+        "Forest_ABE_clusterVI_vs_all_guides_Features.html",
+        "Forest_CBE_clusterIII_vs_all_guides_Features.html"
+      ]
+    }
+  ],
+  "Cluster Substitution Matrices": [
+    {
+      "legend": null,
+      "files": [
+        "Substitution_matrix_ABE_clusterI_vs_all_guides.html",
+        "Substitution_matrix_ABE_clusterII_vs_all_guides.html",
+        "Substitution_matrix_ABE_clusterIII_vs_all_guides.html",
+        "Substitution_matrix_ABE_clusterIV_vs_all_guides.html",
+        "Substitution_matrix_ABE_clusterV_vs_all_guides.html",
+        "Substitution_matrix_ABE_clusterVI_vs_all_guides.html",
+        "Substitution_matrix_CBE_clusterIII_vs_all_guides.html"
+      ]
+    }
+  ],
+  "Cluster Gene Heatmaps": [
+    {
+      "legend": null,
+      "files": [
+        "Legend_colorbar.html"
+      ]
+    },
+    {
+      "legend": null,
+      "files": [
+        "ABE_clusterI_EZH2.html",
+        "ABE_clusterI_EED.html",
+        "ABE_clusterI_SUZ12.html",
+        null,
+        null,
+        "ABE_clusterII_EZH2.html",
+        "ABE_clusterII_EED.html",
+        "ABE_clusterII_SUZ12.html",
+        "ABE_clusterII_AEBP2.html",
+        "ABE_clusterII_JARID2.html",
+        "ABE_clusterIII_EZH2.html",
+        "ABE_clusterIII_EED.html",
+        "ABE_clusterIII_SUZ12.html",
+        "ABE_clusterIII_AEBP2.html",
+        "ABE_clusterIII_JARID2.html",
+        "ABE_clusterIV_EZH2.html",
+        "ABE_clusterIV_EED.html",
+        "ABE_clusterIV_SUZ12.html",
+        "ABE_clusterIV_AEBP2.html",
+        "ABE_clusterIV_JARID2.html",
+        "ABE_clusterV_EZH2.html",
+        "ABE_clusterV_EED.html",
+        "ABE_clusterV_SUZ12.html",
+        "ABE_clusterV_AEBP2.html",
+        "ABE_clusterV_JARID2.html",
+        "ABE_clusterVI_EZH2.html",
+        "ABE_clusterVI_EED.html",
+        "ABE_clusterVI_SUZ12.html",
+        "ABE_clusterVI_AEBP2.html",
+        "ABE_clusterVI_JARID2.html",
+        "CBE_clusterI_EZH2.html",
+        "CBE_clusterI_EED.html",
+        null,
+        "CBE_clusterI_AEBP2.html",
+        null,
+        "CBE_clusterII_EZH2.html",
+        "CBE_clusterII_EED.html",
+        "CBE_clusterII_SUZ12.html",
+        null,
+        "CBE_clusterII_JARID2.html",
+        "CBE_clusterIII_EZH2.html",
+        "CBE_clusterIII_EED.html",
+        "CBE_clusterIII_SUZ12.html",
+        "CBE_clusterIII_AEBP2.html",
+        "CBE_clusterIII_JARID2.html",
+        "CBE_clusterIV_EZH2.html",
+        "CBE_clusterIV_EED.html",
+        "CBE_clusterIV_SUZ12.html",
+        null,
+        "CBE_clusterIV_JARID2.html",
+        "CBE_clusterV_EZH2.html",
+        "CBE_clusterV_EED.html",
+        "CBE_clusterV_SUZ12.html",
+        "CBE_clusterV_AEBP2.html",
+        "CBE_clusterV_JARID2.html",
+        "CBE_clusterVI_EZH2.html",
+        "CBE_clusterVI_EED.html",
+        "CBE_clusterVI_SUZ12.html",
+        "CBE_clusterVI_AEBP2.html",
+        "CBE_clusterVI_JARID2.html"
       ]
     }
   ]

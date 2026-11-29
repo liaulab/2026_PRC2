@@ -25,6 +25,12 @@
    plots, strip plots of structural predictors vs. abundance). 
 6. PWES against the 6WKR structure. 
 7. PyMOL mapping scores to per-residue `.txt` files for b-factor coloring. Run separately inside a PyMOL session. 
+8. pLDDT confidence of the hit residues, against the AlphaFold model of the complex (`Mapping/`). 
+9. KMeans cluster additional analysis: per cluster gene pies, split violins, forest plots, substitution matrices and per-cluster per-gene screen heatmaps (`ClusteredHeatmaps/`). 
+
+`interactive_analysis.ipynb` ports all of these except the PyMOL export, the pooled
+(not per-cluster) stability subsection and the cluster gene-composition pies; see its
+closing cell for the full list of what stayed static-only. 
 
 ## Setup
 

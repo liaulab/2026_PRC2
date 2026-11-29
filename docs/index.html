@@ -61,7 +61,7 @@
     font-size: 0.8rem;
     color: var(--muted);
   }
-  #theme-toggle {
+  #theme-toggle, #nav-toggle {
     border: 1px solid var(--border);
     background: var(--panel);
     color: var(--text);
@@ -69,6 +69,18 @@
     padding: 6px 12px;
     cursor: pointer;
     font-size: 0.85rem;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  /* The figure list retracts out of the way; the button that hid it stays in the
+     header, in the same place, to bring it back. */
+  #nav-toggle {
+    font-size: 1rem;
+    line-height: 1;
+    padding: 7px 11px;
   }
   #layout {
     flex: 1 1 auto;
@@ -81,6 +93,13 @@
     border-right: 1px solid var(--border);
     overflow-y: auto;
     padding: 10px 0;
+  }
+  /* Retracted: taken out of the layout entirely, so main gets the width back and
+     the nav buttons leave the tab order. Deliberately not animated -- a width
+     transition can be left stranded part-way by a browser that throttles it, and
+     a half-open sidebar is worse than an instant one. */
+  html[data-nav="hidden"] nav#sidebar {
+    display: none;
   }
   .nav-item {
     display: block;
@@ -166,6 +185,10 @@
     display: flex;
     flex-direction: column;
   }
+  /* An empty cell in a grid segment -- holds its column open, draws nothing. */
+  .figure-gap {
+    visibility: hidden;
+  }
   .figure-title {
     font-size: 0.82rem;
     font-weight: 600;
@@ -203,9 +226,13 @@
 </head>
 <body>
 <header>
-  <div>
-    <h1>PRC2 base-editor screen</h1>
-    <p>Companion to the manuscript's static figures.</p>
+  <div class="header-left">
+    <button id="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="true"
+            title="Hide the figure list">&#9776;</button>
+    <div>
+      <h1>PRC2 base-editor screen</h1>
+      <p>Companion to the manuscript's static figures.</p>
+    </div>
   </div>
   <button id="theme-toggle" type="button">Dark mode</button>
 </header>
@@ -221,7 +248,7 @@
 </div>
 
 <script>
-var MANIFEST_SEGMENTS = {"WT Scatterplots":[{"legend":[{"label":"Missense","color":"#fdb462"},{"label":"No Mutation/Silent","color":"#80b1d3"},{"label":"Nonsense","color":"#c03221"}],"files":["EZH2-Karpas422_WT-ABE-CBE6b-DMSO-D0-Z-Scatterplot.html","EED-Karpas422_WT-ABE-CBE6b-DMSO-D0-Z-Scatterplot.html","SUZ12-Karpas422_WT-ABE-CBE6b-DMSO-D0-Z-Scatterplot.html","AEBP2-Karpas422_WT-ABE-CBE6b-DMSO-D0-Z-Scatterplot.html","JARID2-Karpas422_WT-ABE-CBE6b-DMSO-D0-Z-Scatterplot.html","MTF2-Karpas422_WT-ABE-DMSO-D0-Z-Scatterplot.html"]}],"Q575R Scatterplots":[{"legend":[{"label":"Missense","color":"#fdb462"},{"label":"No Mutation/Silent","color":"#80b1d3"},{"label":"Nonsense","color":"#c03221"}],"files":["EZH2-Karpas422_Q575R-ABE-CBE3-DMSO-PRC2i-Z-Scatterplot.html","EZH2-Karpas422_Q575R-ABE-CBE3-PRC2i-D0-Z-Scatterplot5.html","EED-Karpas422_Q575R-ABE-CBE3-DMSO-PRC2i-Z-Scatterplot.html","EED-Karpas422_Q575R-ABE-CBE3-PRC2i-D0-Z-Scatterplot5.html","SUZ12-Karpas422_Q575R-ABE-CBE3-DMSO-PRC2i-Z-Scatterplot.html","SUZ12-Karpas422_Q575R-ABE-CBE3-PRC2i-D0-Z-Scatterplot5.html","AEBP2-Karpas422_Q575R-ABE-CBE3-DMSO-PRC2i-Z-Scatterplot.html","AEBP2-Karpas422_Q575R-ABE-CBE3-PRC2i-D0-Z-Scatterplot5.html","JARID2-Karpas422_Q575R-ABE-CBE3-DMSO-PRC2i-Z-Scatterplot.html","JARID2-Karpas422_Q575R-ABE-CBE3-PRC2i-D0-Z-Scatterplot5.html","MTF2-Karpas422_Q575R-ABE-DMSO-D0-Z-Scatterplot.html","MTF2-Karpas422_Q575R-ABE-DMSO-PRC2i-Z-Scatterplot.html","MTF2-Karpas422_Q575R-ABE-PRC2i-D0-Z-Scatterplot.html"]}],"Stability Scatterplots":[{"legend":[{"label":"Missense","color":"#fdb462"},{"label":"No Mutation/Silent","color":"#80b1d3"},{"label":"Nonsense","color":"#c03221"}],"files":["EZH2-GFP_EZH2_EED_K562-ABE-lowGFP-unsorted-Z-Scatterplot.html","EZH2-GFP_EZH2_EED_K562-CBE-lowGFP-unsorted-Z-Scatterplot.html","EED-GFP_EZH2_EED_K562-ABE-lowGFP-unsorted-Z-Scatterplot.html","EED-GFP_EZH2_EED_K562-CBE-lowGFP-unsorted-Z-Scatterplot.html","SUZ12-GFP_EZH2_EED_K562-ABE-lowGFP-unsorted-Z-Scatterplot.html","SUZ12-GFP_EZH2_EED_K562-CBE-lowGFP-unsorted-Z-Scatterplot.html","AEBP2-GFP_EZH2_EED_K562-ABE-lowGFP-unsorted-Z-Scatterplot.html","AEBP2-GFP_EZH2_EED_K562-CBE-lowGFP-unsorted-Z-Scatterplot.html","JARID2-GFP_EZH2_EED_K562-ABE-lowGFP-unsorted-Z-Scatterplot.html","JARID2-GFP_EZH2_EED_K562-CBE-lowGFP-unsorted-Z-Scatterplot.html"]}],"Correlation Scatterplots":[{"legend":[{"label":"Control","color":"#a7d5b9"},{"label":"EED","color":"#7ccdf4"},{"label":"EZH2","color":"#b2b0b0"},{"label":"Essential","color":"#ffcc33"},{"label":"SUZ12","color":"#c19ee0"}],"files":["DMSO-PRC2i-PRC2i-D0-ABE-correlation_scatterplot.html","DMSO-PRC2i-PRC2i-D0-CBE-correlation_scatterplot.html","GFP-EZH2-GFP-EED-ABE-correlation_scatterplot.html","GFP-EZH2-GFP-EED-CBE-correlation_scatterplot.html"]},{"legend":[{"label":"Missense","color":"#fdb462"},{"label":"No Mutation/Silent","color":"#80b1d3"},{"label":"Nonsense","color":"#c03221"}],"files":["Parental-Q575R-ABE-correlation_scatterplot.html"]}],"Boxplots":[{"legend":null,"files":["WT_Boxplot_ByGene.html","WT_Boxplot_ByMutation.html","Q575R_Boxplot_ByGene.html","Q575R_Boxplot_ByMutation.html","Stability_Boxplot_ByGene.html","Stability_Boxplot_ByMutation.html","PRC2_Quartile_WT_Q575R_Density.html","MTF2_WT_DMSOD0_Boxplot_ByMutation.html","MTF2_Q575R_DMSOD0_Boxplot_ByMutation.html","MTF2_Q575R_DMSOPRC2i_Boxplot_ByMutation.html"]},{"legend":[{"label":"AEBP2","color":"#1fc1c1"},{"label":"Control","color":"#f0c93d"},{"label":"EED","color":"#7ccdf4"},{"label":"EZH2","color":"#b2b0b0"},{"label":"Essential","color":"#91caa9"},{"label":"JARID2","color":"#ff9999"},{"label":"SUZ12","color":"#c19ee0"}],"files":["PRC2_Quartile_WT_Q575R_Boxplot.html","WT_Resistance_Boxplot.html"]}],"Lollipops":[{"legend":[{"label":"Q575R","color":"#ff5a5a"},{"label":"WT","color":"#feb1c6"},{"label":"GFP-EED","color":"#afffb9"},{"label":"GFP-EZH2","color":"#5aa9e6"}],"files":["LOF_Stability_ABE_EZH2_Lollipop_Split.html","LOF_Stability_ABE_EED_Lollipop_Split.html","LOF_Stability_ABE_SUZ12_Lollipop_Split.html","LOF_Stability_ABE_AEBP2_Lollipop_Split.html","LOF_Stability_ABE_JARID2_Lollipop_Split.html"]},{"legend":[{"label":"Q575R CBE39","color":"#ff5a5a"},{"label":"WT CBE39","color":"#ffd55a"},{"label":"WT CBE6","color":"#feb1c6"},{"label":"GFP-EED","color":"#afffb9"},{"label":"GFP-EZH2","color":"#5aa9e6"}],"files":["LOF_Stability_CBE_EZH2_Lollipop_Split.html","LOF_Stability_CBE_EED_Lollipop_Split.html","LOF_Stability_CBE_SUZ12_Lollipop_Split.html","LOF_Stability_CBE_AEBP2_Lollipop_Split.html","LOF_Stability_CBE_JARID2_Lollipop_Split.html"]},{"legend":[{"label":"ABE","color":"#feb1c6"}],"files":["Q575R_ABE_EZH2_Lollipop_Split.html","Q575R_ABE_EED_Lollipop_Split.html","Q575R_ABE_SUZ12_Lollipop_Split.html","Q575R_ABE_AEBP2_Lollipop_Split.html","Q575R_ABE_JARID2_Lollipop_Split.html"]},{"legend":[{"label":"CBE39","color":"#feb1c6"},{"label":"CBE6","color":"#5aa9e6"}],"files":["Q575R_CBE_EZH2_Lollipop_Split.html","Q575R_CBE_EED_Lollipop_Split.html","Q575R_CBE_SUZ12_Lollipop_Split.html","Q575R_CBE_AEBP2_Lollipop_Split.html","Q575R_CBE_JARID2_Lollipop_Split.html"]}],"ClusteredHeatmaps":[{"legend":null,"files":["ABE_ClusteredHeatmap_K6_Raw_Cutoff3.html","CBE_ClusteredHeatmap_K6_Raw_Cutoff3.html"]}],"PWES":[{"legend":null,"files":["PWES-6WKR-LOF_Stability-PWES_heatmap.html","PWES-6WKR-LOF_Stability-cluster_clustermap.html","PWES-6WKR-LOF_Stability-cluster_boxplots.html","PWES-6WKR-LOF_Stability-cluster_histogram.html","PWES-6WKR-LOF_Stability-EZH2-cluster_scatterplots.html","PWES-6WKR-LOF_Stability-EED-cluster_scatterplots.html","PWES-6WKR-LOF_Stability-SUZ12-cluster_scatterplots.html"]}]}
+var MANIFEST_SEGMENTS = {"WT Scatterplots":[{"legend":[{"label":"Missense","color":"#fdb462"},{"label":"No Mutation/Silent","color":"#80b1d3"},{"label":"Nonsense","color":"#c03221"}],"files":["EZH2-Karpas422_WT-ABE-CBE6b-DMSO-D0-Z-Scatterplot.html","EED-Karpas422_WT-ABE-CBE6b-DMSO-D0-Z-Scatterplot.html","SUZ12-Karpas422_WT-ABE-CBE6b-DMSO-D0-Z-Scatterplot.html","AEBP2-Karpas422_WT-ABE-CBE6b-DMSO-D0-Z-Scatterplot.html","JARID2-Karpas422_WT-ABE-CBE6b-DMSO-D0-Z-Scatterplot.html","MTF2-Karpas422_WT-ABE-DMSO-D0-Z-Scatterplot.html"]}],"Q575R Scatterplots":[{"legend":[{"label":"Missense","color":"#fdb462"},{"label":"No Mutation/Silent","color":"#80b1d3"},{"label":"Nonsense","color":"#c03221"}],"files":["EZH2-Karpas422_Q575R-ABE-CBE3-DMSO-PRC2i-Z-Scatterplot.html","EZH2-Karpas422_Q575R-ABE-CBE3-PRC2i-D0-Z-Scatterplot5.html","EED-Karpas422_Q575R-ABE-CBE3-DMSO-PRC2i-Z-Scatterplot.html","EED-Karpas422_Q575R-ABE-CBE3-PRC2i-D0-Z-Scatterplot5.html","SUZ12-Karpas422_Q575R-ABE-CBE3-DMSO-PRC2i-Z-Scatterplot.html","SUZ12-Karpas422_Q575R-ABE-CBE3-PRC2i-D0-Z-Scatterplot5.html","AEBP2-Karpas422_Q575R-ABE-CBE3-DMSO-PRC2i-Z-Scatterplot.html","AEBP2-Karpas422_Q575R-ABE-CBE3-PRC2i-D0-Z-Scatterplot5.html","JARID2-Karpas422_Q575R-ABE-CBE3-DMSO-PRC2i-Z-Scatterplot.html","JARID2-Karpas422_Q575R-ABE-CBE3-PRC2i-D0-Z-Scatterplot5.html","MTF2-Karpas422_Q575R-ABE-DMSO-D0-Z-Scatterplot.html","MTF2-Karpas422_Q575R-ABE-DMSO-PRC2i-Z-Scatterplot.html","MTF2-Karpas422_Q575R-ABE-PRC2i-D0-Z-Scatterplot.html"]}],"Stability Scatterplots":[{"legend":[{"label":"Missense","color":"#fdb462"},{"label":"No Mutation/Silent","color":"#80b1d3"},{"label":"Nonsense","color":"#c03221"}],"files":["EZH2-GFP_EZH2_EED_K562-ABE-lowGFP-unsorted-Z-Scatterplot.html","EZH2-GFP_EZH2_EED_K562-CBE-lowGFP-unsorted-Z-Scatterplot.html","EED-GFP_EZH2_EED_K562-ABE-lowGFP-unsorted-Z-Scatterplot.html","EED-GFP_EZH2_EED_K562-CBE-lowGFP-unsorted-Z-Scatterplot.html","SUZ12-GFP_EZH2_EED_K562-ABE-lowGFP-unsorted-Z-Scatterplot.html","SUZ12-GFP_EZH2_EED_K562-CBE-lowGFP-unsorted-Z-Scatterplot.html","AEBP2-GFP_EZH2_EED_K562-ABE-lowGFP-unsorted-Z-Scatterplot.html","AEBP2-GFP_EZH2_EED_K562-CBE-lowGFP-unsorted-Z-Scatterplot.html","JARID2-GFP_EZH2_EED_K562-ABE-lowGFP-unsorted-Z-Scatterplot.html","JARID2-GFP_EZH2_EED_K562-CBE-lowGFP-unsorted-Z-Scatterplot.html"]}],"Correlation Scatterplots":[{"legend":[{"label":"Control","color":"#a7d5b9"},{"label":"EED","color":"#7ccdf4"},{"label":"EZH2","color":"#b2b0b0"},{"label":"Essential","color":"#ffcc33"},{"label":"SUZ12","color":"#c19ee0"}],"files":["DMSO-PRC2i-PRC2i-D0-ABE-correlation_scatterplot.html","DMSO-PRC2i-PRC2i-D0-CBE-correlation_scatterplot.html","GFP-EZH2-GFP-EED-ABE-correlation_scatterplot.html","GFP-EZH2-GFP-EED-CBE-correlation_scatterplot.html"]},{"legend":[{"label":"Missense","color":"#fdb462"},{"label":"No Mutation/Silent","color":"#80b1d3"},{"label":"Nonsense","color":"#c03221"}],"files":["Parental-Q575R-ABE-correlation_scatterplot.html"]}],"Boxplots":[{"legend":null,"files":["WT_Boxplot_ByGene.html","WT_Boxplot_ByMutation.html","Q575R_Boxplot_ByGene.html","Q575R_Boxplot_ByMutation.html","Stability_Boxplot_ByGene.html","Stability_Boxplot_ByMutation.html","PRC2_Quartile_WT_Q575R_Density.html","MTF2_WT_DMSOD0_Boxplot_ByMutation.html","MTF2_Q575R_DMSOD0_Boxplot_ByMutation.html","MTF2_Q575R_DMSOPRC2i_Boxplot_ByMutation.html"]},{"legend":[{"label":"AEBP2","color":"#1fc1c1"},{"label":"Control","color":"#f0c93d"},{"label":"EED","color":"#7ccdf4"},{"label":"EZH2","color":"#b2b0b0"},{"label":"Essential","color":"#91caa9"},{"label":"JARID2","color":"#ff9999"},{"label":"SUZ12","color":"#c19ee0"}],"files":["PRC2_Quartile_WT_Q575R_Boxplot.html","WT_Resistance_Boxplot.html"]}],"Lollipops":[{"legend":[{"label":"Q575R","color":"#ff5a5a"},{"label":"WT","color":"#feb1c6"},{"label":"GFP-EED","color":"#afffb9"},{"label":"GFP-EZH2","color":"#5aa9e6"}],"files":["LOF_Stability_ABE_EZH2_Lollipop_Split.html","LOF_Stability_ABE_EED_Lollipop_Split.html","LOF_Stability_ABE_SUZ12_Lollipop_Split.html","LOF_Stability_ABE_AEBP2_Lollipop_Split.html","LOF_Stability_ABE_JARID2_Lollipop_Split.html"]},{"legend":[{"label":"Q575R CBE39","color":"#ff5a5a"},{"label":"WT CBE39","color":"#ffd55a"},{"label":"WT CBE6","color":"#feb1c6"},{"label":"GFP-EED","color":"#afffb9"},{"label":"GFP-EZH2","color":"#5aa9e6"}],"files":["LOF_Stability_CBE_EZH2_Lollipop_Split.html","LOF_Stability_CBE_EED_Lollipop_Split.html","LOF_Stability_CBE_SUZ12_Lollipop_Split.html","LOF_Stability_CBE_AEBP2_Lollipop_Split.html","LOF_Stability_CBE_JARID2_Lollipop_Split.html"]},{"legend":[{"label":"ABE","color":"#feb1c6"}],"files":["Q575R_ABE_EZH2_Lollipop_Split.html","Q575R_ABE_EED_Lollipop_Split.html","Q575R_ABE_SUZ12_Lollipop_Split.html","Q575R_ABE_AEBP2_Lollipop_Split.html","Q575R_ABE_JARID2_Lollipop_Split.html"]},{"legend":[{"label":"CBE39","color":"#feb1c6"},{"label":"CBE6","color":"#5aa9e6"}],"files":["Q575R_CBE_EZH2_Lollipop_Split.html","Q575R_CBE_EED_Lollipop_Split.html","Q575R_CBE_SUZ12_Lollipop_Split.html","Q575R_CBE_AEBP2_Lollipop_Split.html","Q575R_CBE_JARID2_Lollipop_Split.html"]}],"Mapping (pLDDT)":[{"legend":[{"label":"High (>=70)","color":"#0053d6"},{"label":"Medium (50-70)","color":"#ffdb13"},{"label":"Low (<50)","color":"#ff7d45"}],"files":["pLDDT_ABE_AllScreens.html","pLDDT_CBE_AllScreens.html"]}],"Cluster Heatmaps":[{"legend":null,"files":["ABE_ClusteredHeatmap_K6_Raw_Cutoff3.html","CBE_ClusteredHeatmap_K6_Raw_Cutoff3.html"]}],"PWES":[{"legend":null,"files":["PWES-6WKR-LOF_Stability-PWES_heatmap.html","PWES-6WKR-LOF_Stability-cluster_clustermap.html","PWES-6WKR-LOF_Stability-cluster_boxplots.html","PWES-6WKR-LOF_Stability-cluster_histogram.html","PWES-6WKR-LOF_Stability-EZH2-cluster_scatterplots.html","PWES-6WKR-LOF_Stability-EED-cluster_scatterplots.html","PWES-6WKR-LOF_Stability-SUZ12-cluster_scatterplots.html"]}],"Cluster Violins":[{"legend":[{"label":"Cluster","color":"#dc3220"},{"label":"Library background","color":"#005ab5"}],"files":["Violin_ABE_clusterI_vs_all_guides.html","Violin_ABE_clusterII_vs_all_guides.html","Violin_ABE_clusterIII_vs_all_guides.html","Violin_ABE_clusterIV_vs_all_guides.html","Violin_ABE_clusterV_vs_all_guides.html","Violin_ABE_clusterVI_vs_all_guides.html","Violin_CBE_clusterIII_vs_all_guides.html"]}],"Cluster Forests":[{"legend":[{"label":"Enriched (adj. p < 0.05)","color":"#dc3220"},{"label":"Depleted (adj. p < 0.05)","color":"#005ab5"},{"label":"Not significant","color":"#b5adad"}],"files":["Forest_ABE_clusterI_vs_all_guides_Features.html","Forest_ABE_clusterII_vs_all_guides_Features.html","Forest_ABE_clusterIII_vs_all_guides_Features.html","Forest_ABE_clusterIV_vs_all_guides_Features.html","Forest_ABE_clusterV_vs_all_guides_Features.html","Forest_ABE_clusterVI_vs_all_guides_Features.html","Forest_CBE_clusterIII_vs_all_guides_Features.html"]}],"Cluster Substitution Matrices":[{"legend":null,"files":["Substitution_matrix_ABE_clusterI_vs_all_guides.html","Substitution_matrix_ABE_clusterII_vs_all_guides.html","Substitution_matrix_ABE_clusterIII_vs_all_guides.html","Substitution_matrix_ABE_clusterIV_vs_all_guides.html","Substitution_matrix_ABE_clusterV_vs_all_guides.html","Substitution_matrix_ABE_clusterVI_vs_all_guides.html","Substitution_matrix_CBE_clusterIII_vs_all_guides.html"]}],"Cluster Gene Heatmaps":[{"legend":null,"files":["Legend_colorbar.html"]},{"legend":null,"files":["ABE_clusterI_EZH2.html","ABE_clusterI_EED.html","ABE_clusterI_SUZ12.html",null,null,"ABE_clusterII_EZH2.html","ABE_clusterII_EED.html","ABE_clusterII_SUZ12.html","ABE_clusterII_AEBP2.html","ABE_clusterII_JARID2.html","ABE_clusterIII_EZH2.html","ABE_clusterIII_EED.html","ABE_clusterIII_SUZ12.html","ABE_clusterIII_AEBP2.html","ABE_clusterIII_JARID2.html","ABE_clusterIV_EZH2.html","ABE_clusterIV_EED.html","ABE_clusterIV_SUZ12.html","ABE_clusterIV_AEBP2.html","ABE_clusterIV_JARID2.html","ABE_clusterV_EZH2.html","ABE_clusterV_EED.html","ABE_clusterV_SUZ12.html","ABE_clusterV_AEBP2.html","ABE_clusterV_JARID2.html","ABE_clusterVI_EZH2.html","ABE_clusterVI_EED.html","ABE_clusterVI_SUZ12.html","ABE_clusterVI_AEBP2.html","ABE_clusterVI_JARID2.html","CBE_clusterI_EZH2.html","CBE_clusterI_EED.html",null,"CBE_clusterI_AEBP2.html",null,"CBE_clusterII_EZH2.html","CBE_clusterII_EED.html","CBE_clusterII_SUZ12.html",null,"CBE_clusterII_JARID2.html","CBE_clusterIII_EZH2.html","CBE_clusterIII_EED.html","CBE_clusterIII_SUZ12.html","CBE_clusterIII_AEBP2.html","CBE_clusterIII_JARID2.html","CBE_clusterIV_EZH2.html","CBE_clusterIV_EED.html","CBE_clusterIV_SUZ12.html",null,"CBE_clusterIV_JARID2.html","CBE_clusterV_EZH2.html","CBE_clusterV_EED.html","CBE_clusterV_SUZ12.html","CBE_clusterV_AEBP2.html","CBE_clusterV_JARID2.html","CBE_clusterVI_EZH2.html","CBE_clusterVI_EED.html","CBE_clusterVI_SUZ12.html","CBE_clusterVI_AEBP2.html","CBE_clusterVI_JARID2.html"]}]}
 ;
 
 // Most categories keep their figures under data/<Category>/; the four
@@ -233,7 +260,13 @@ var FOLDER_OVERRIDE = {
   "WT Scatterplots": "Scatterplots",
   "Q575R Scatterplots": "Scatterplots",
   "Stability Scatterplots": "Scatterplots",
-  "Correlation Scatterplots": "Scatterplots"
+  "Correlation Scatterplots": "Scatterplots",
+  "Mapping (pLDDT)": "Mapping",
+  "Cluster Heatmaps": "ClusteredHeatmaps",
+  "Cluster Violins": "ClusterViolins",
+  "Cluster Forests": "ClusterForests",
+  "Cluster Substitution Matrices": "ClusterSubstitutionMatrices",
+  "Cluster Gene Heatmaps": "ClusterGeneHeatmaps"
 };
 
 // Per-category grid/height rules. "columns" sets the container's
@@ -242,7 +275,7 @@ var FOLDER_OVERRIDE = {
 // by "aspectRatio" (e.g. "1 / 1" for a square, "2 / 1" for half-height)
 // instead of the category's normal fixed height.
 var LAYOUT = {
-  "ClusteredHeatmaps": {
+  "Cluster Heatmaps": {
     columns: "repeat(auto-fit, minmax(380px, 1fr))",
     height: "calc(100vh - 200px)",
     minHeight: "560px"
@@ -257,6 +290,32 @@ var LAYOUT = {
       // shared square aspect ratio) rather than each spanning the full row.
       { match: /PWES_heatmap|cluster_clustermap/, aspectRatio: "1 / 1", fullRow: false },
       { match: /cluster_boxplots|cluster_histogram/, aspectRatio: "2 / 1", fullRow: true }
+    ]
+  },
+  // A forest plot is 31 rows tall and its row names are long, so it gets a full
+  // row to itself and the page height rather than sharing a grid.
+  "Cluster Forests": {
+    columns: "1fr",
+    height: "calc(100vh - 160px)",
+    minHeight: "760px"
+  },
+  // Two square 20x20 matrices side by side: a full row each, so the residue
+  // labels have room and the squares are not height-limited.
+  "Cluster Substitution Matrices": {
+    columns: "1fr",
+    height: "calc(100vh - 160px)",
+    minHeight: "560px"
+  },
+  // Five fixed columns, one per gene, so each row is one cluster and a column is
+  // one gene all the way down. minmax(0, 1fr) rather than 1fr so a wide panel
+  // cannot push its column past its share.
+  "Cluster Gene Heatmaps": {
+    columns: "repeat(5, minmax(0, 1fr))",
+    height: "260px",
+    minHeight: "260px",
+    sizeRules: [
+      // The colour key is one wide bar, written once for all 54 panels.
+      { match: /Legend_colorbar/, aspectRatio: "7 / 1", fullRow: true }
     ]
   }
 };
@@ -279,12 +338,18 @@ var DEFAULT_LAYOUT = {
     "Correlation Scatterplots": "Pairwise correlations between screens and between screen scores and predicted stability.",
     "Boxplots": "Base-editing Z-score distributions grouped by editor, gene, or mutation type.",
     "Lollipops": "Per-residue hit calls along the protein sequence split by screen.",
-    "ClusteredHeatmaps": "K-means clusters (k=6) of guides across the four screens.",
-    "PWES": "3D-proximity (PWES) clustering of hit residues against the 6WKR structure. "
+    "Cluster Heatmaps": "K-means clusters (k=6) of guides across the four screens.",
+    "PWES": "3D-proximity (PWES) clustering of hit residues against the 6WKR structure. ",
+    "Mapping (pLDDT)": "Screen hits counted per gene and screen, stacked by the AlphaFold confidence band of the edited residue.",
+    "Cluster Violins": "Predicted ddG of each cluster against the whole library background, one panel per predictor.",
+    "Cluster Forests": "Structural, conservation and ddG features enriched or depleted in each cluster against the library background.",
+    "Cluster Substitution Matrices": "Odds ratio and significance of every wild-to-mutant substitution within a cluster.",
+    "Cluster Gene Heatmaps": "The clustered heatmap split per cluster and per gene: four screen Z-scores for each of that cluster's guides, one row per cluster and one column per gene."
   };
 
   var root = document.documentElement;
   var toggle = document.getElementById("theme-toggle");
+  var navToggle = document.getElementById("nav-toggle");
   var sidebar = document.getElementById("sidebar");
   var descBox = document.getElementById("category-desc");
   var container = document.getElementById("figures-container");
@@ -302,6 +367,37 @@ var DEFAULT_LAYOUT = {
   setTheme(savedTheme);
   toggle.addEventListener("click", function () {
     setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  // The figure list retracts, so a figure can have the whole window. Each figure
+  // is a plotly plot sized to its container, and the container changes width when
+  // the list goes away, so every iframe is told to re-measure (plotly redraws on
+  // its own window's resize event).
+  function nudgeFigures() {
+    var frames = container.querySelectorAll("iframe");
+    Array.prototype.forEach.call(frames, function (frame) {
+      try {
+        frame.contentWindow.dispatchEvent(new Event("resize"));
+      } catch (e) {
+        // cross-origin or not loaded yet -- the iframe resize fires its own event
+      }
+    });
+  }
+
+  function setNav(state) {
+    var hidden = state === "hidden";
+    root.setAttribute("data-nav", hidden ? "hidden" : "shown");
+    navToggle.setAttribute("aria-expanded", hidden ? "false" : "true");
+    navToggle.title = (hidden ? "Show" : "Hide") + " the figure list";
+    try { localStorage.setItem("prc2-nav", hidden ? "hidden" : "shown"); } catch (e) {}
+    nudgeFigures();                      // the new width is already laid out
+    window.setTimeout(nudgeFigures, 150);   // and again, for anything still loading
+  }
+  var savedNav = "shown";
+  try { savedNav = localStorage.getItem("prc2-nav") || "shown"; } catch (e) {}
+  setNav(savedNav);
+  navToggle.addEventListener("click", function () {
+    setNav(root.getAttribute("data-nav") === "hidden" ? "shown" : "hidden");
   });
 
   // Editor tokens recognized in the Scatterplot filename grammar below.
@@ -360,7 +456,30 @@ var DEFAULT_LAYOUT = {
     return gene + " in " + cellBg + " (" + editors.join(", ") + ") " + condition;
   }
 
+  // The section 9/10 figures all name themselves {editor}_cluster{roman}_... or
+  // similar; the generic fallback would render those as "ABE clusterIII EZH2".
+  var CLUSTER_FIGURE_CATEGORIES = new Set([
+    "Mapping (pLDDT)", "Cluster Violins", "Cluster Forests",
+    "Cluster Substitution Matrices", "Cluster Gene Heatmaps"
+  ]);
+
+  function parseClusterFigure(fname) {
+    var base = fname.replace(/\.html$/, "");
+    if (base === "Legend_colorbar") return "Colour key";
+    var m = base.match(/^pLDDT_(ABE|CBE)_AllScreens$/);
+    if (m) return m[1] + ", all four screens";
+    m = base.match(/^(ABE|CBE)_cluster([IVX]+)_([A-Z0-9]+)$/);
+    if (m) return m[1] + " cluster " + m[2] + ", sg" + m[3];
+    m = base.match(/_(ABE|CBE)_cluster([IVX]+)_vs_all_guides/);
+    if (m) return m[1] + " cluster " + m[2] + " vs library";
+    return null;
+  }
+
   function niceName(category, fname) {
+    if (CLUSTER_FIGURE_CATEGORIES.has(category)) {
+      var cl = parseClusterFigure(fname);
+      if (cl) return cl;
+    }
     if (category === "Correlation Scatterplots" && CORRELATION_LABELS[fname]) {
       return CORRELATION_LABELS[fname];
     }
@@ -368,9 +487,9 @@ var DEFAULT_LAYOUT = {
       var parsed = parseSingleGeneScatter(fname);
       if (parsed) return parsed;
     }
-    // Fallback for every other category (Boxplots, Lollipops,
-    // ClusteredHeatmaps, PWES) and for any Scatterplot filename that doesn't
-    // match the grammar above: just strip the extension and tidy separators.
+    // Fallback for every other category (Boxplots, Lollipops, Cluster Heatmaps,
+    // PWES) and for any Scatterplot filename that doesn't match the grammar
+    // above: just strip the extension and tidy separators.
     return fname.replace(/\.html$/, "").replace(/[_-]+/g, " ");
   }
 
@@ -398,11 +517,15 @@ var DEFAULT_LAYOUT = {
     };
   }
 
-  // category count = total files across all of its segments
+  // category count = total figures across all of its segments. A segment laid out
+  // as a grid carries a null wherever a cell has no figure (see "Cluster Gene
+  // Heatmaps" in build_webpage.py), and those are holes, not figures.
   function categoryCount(category) {
     var segs = MANIFEST_SEGMENTS[category] || [];
     var n = 0;
-    segs.forEach(function (seg) { n += seg.files.length; });
+    segs.forEach(function (seg) {
+      seg.files.forEach(function (f) { if (f) n += 1; });
+    });
     return n;
   }
 
@@ -438,6 +561,14 @@ var DEFAULT_LAYOUT = {
     grid.style.gridTemplateColumns = layout.columns;
 
     files.forEach(function (fname) {
+      if (!fname) {
+        // A hole in a grid segment: an empty cell, so the figures after it stay in
+        // their own columns instead of shifting left.
+        var gap = document.createElement("div");
+        gap.className = "figure-gap";
+        grid.appendChild(gap);
+        return;
+      }
       var rule = matchSizeRule(layout, fname);
       var card = document.createElement("div");
       card.className = "figure-card";
@@ -480,6 +611,9 @@ var DEFAULT_LAYOUT = {
 
       var frame = document.createElement("iframe");
       frame.className = "figure-frame";
+      // Cluster Gene Heatmaps is 55 figures in one grid; loading them lazily keeps
+      // the page from opening 55 documents at once on the way to the first row.
+      frame.loading = "lazy";
       frame.src = "data/" + encodeURIComponent(folder) + "/" + encodeURIComponent(fname);
       attachResponsiveFill(frame);
 
