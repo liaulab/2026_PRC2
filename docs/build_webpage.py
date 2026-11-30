@@ -94,6 +94,11 @@ PLDDT_LEGEND = [
     {"label": "Medium (50-70)", "color": "#ffdb13"},
     {"label": "Low (<50)", "color": "#ff7d45"},
 ]
+# The same hits counted by whether 6WKR models the edited residue.
+RESOLVED_6WKR_LEGEND = [
+    {"label": "Resolved", "color": "#0053d6"},
+    {"label": "Unresolved", "color": "#b2b0b0"},
+]
 CLUSTER_VIOLIN_LEGEND = [
     {"label": "Cluster", "color": "#dc3220"},
     {"label": "Library background", "color": "#005ab5"},
@@ -265,6 +270,16 @@ CATEGORIES = {
             {"legend": PLDDT_LEGEND, "files": [
                 "pLDDT_ABE_AllScreens.html",
                 "pLDDT_CBE_AllScreens.html",
+            ]},
+        ],
+    },
+    # The 6WKR twin of the pLDDT bars: same hits, same folder, its own two-colour key.
+    "Mapping (6WKR)": {
+        "folder": "Mapping",
+        "segments": [
+            {"legend": RESOLVED_6WKR_LEGEND, "files": [
+                "Resolved6WKR_ABE_AllScreens.html",
+                "Resolved6WKR_CBE_AllScreens.html",
             ]},
         ],
     },

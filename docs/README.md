@@ -7,7 +7,7 @@ required, just more rows as the window narrows) plus `data/<Category>/`
 (one HTML file per interactive figure, copied straight from
 `interactive_analysis.ipynb`'s `new_outputs_interactive/`).
 
-The sidebar has 13 entries. `Boxplots`, `Lollipops` and `PWES` map 1:1 to
+The sidebar has 14 entries (13 until `Mapping (6WKR)` was added on 2026-11-30, see below). `Boxplots`, `Lollipops` and `PWES` map 1:1 to
 their `new_outputs_interactive/` subfolder; `Cluster Heatmaps` and the five
 added on 2026-11-29 (see below) map to theirs through `FOLDER_OVERRIDE`,
 since their titles have spaces their folders do not. `Scatterplots`
@@ -59,6 +59,34 @@ the real hits; it's now monkey-patched in `interactive_analysis.ipynb`'s
 imports cell to match the static notebook's filtering. `Boxplots`,
 `ClusteredHeatmaps`, `PWES` and `WT/Q575R/Stability Scatterplots` are
 unchanged from the entry above. See `errors.md` for the full breakdown.
+
+### Mapping (6WKR): resolved vs unresolved (2026-11-30)
+
+A second version of the pLDDT bars, per Calvin's request: the same hits per
+gene and screen, stacked by whether the edited residue is **resolved** (has
+coordinates) in the 6WKR structure instead of by AlphaFold confidence band.
+It is its own sidebar entry, **Mapping (6WKR)** (2 figures,
+`Resolved6WKR_{ABE,CBE}_AllScreens.html`), directly under `Mapping (pLDDT)`
+and reading from the same `data/Mapping/` folder through `FOLDER_OVERRIDE`,
+with its own two-colour legend bar (`RESOLVED_6WKR_LEGEND`).
+
+Hits are moved into 6WKR's own residue numbering before the lookup
+(`code/pymol_export.py`: `screen_to_6wkr_residue()`, `load_6wkr_resolved()`):
+EZH2 isoform 2 to isoform 1 (299-303 have no counterpart, later residues
+shift by -5), AEBP2 by -208 (chain P is numbered 1-295 for residues 209-503),
+JARID2 only up to residue 450 and resolved on either of its two chains (B and
+E), EED and SUZ12 unchanged. "Unresolved" therefore covers both residues in
+the 6WKR construct that were not built and residues the construct does not
+contain; `new_outputs/Mapping/Resolved6WKR_hits.csv` (written by
+`master_analysis.ipynb`) says which, per hit. Of the 579 hits, 459 are
+resolved (ABE 350 of 415, CBE 109 of 164), 74 are in the construct but not
+built, and 46 are outside it.
+
+Both notebooks gained one markdown and one code cell right after their pLDDT
+cell, and the pLDDT cell's bar-drawing function gained optional `colors` and
+`legend_title` arguments so the new cell reuses it. `index.html` needed three
+hand edits (`DESCRIPTIONS`, `CLUSTER_FIGURE_CATEGORIES`, the `niceName`
+pattern). Only the pLDDT and 6WKR cells were re-run, not the whole notebooks.
 
 ### Sections 9 and 10 of the notebook (2026-11-29)
 

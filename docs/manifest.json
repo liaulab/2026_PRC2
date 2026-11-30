@@ -308,6 +308,24 @@
       ]
     }
   ],
+  "Mapping (6WKR)": [
+    {
+      "legend": [
+        {
+          "label": "Resolved",
+          "color": "#0053d6"
+        },
+        {
+          "label": "Unresolved",
+          "color": "#b2b0b0"
+        }
+      ],
+      "files": [
+        "Resolved6WKR_ABE_AllScreens.html",
+        "Resolved6WKR_CBE_AllScreens.html"
+      ]
+    }
+  ],
   "Cluster Heatmaps": [
     {
       "legend": null,
